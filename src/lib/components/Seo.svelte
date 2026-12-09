@@ -13,8 +13,12 @@
 	} = $props();
 
 	let fullTitle = $derived(title?.includes(siteName) ? title : `${title} | ${siteName}`);
-	let jsonLdString = $derived(jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : '');
-	const jsonLdTag = 'script';
+	let jsonLdScript = $derived.by(() => {
+		if (!jsonLd) return '';
+		const json = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+		// eslint-disable-next-line no-useless-escape -- A literal closing script tag ends this Svelte script.
+		return `<script type="application/ld+json">${json}<\/script>`;
+	});
 </script>
 
 <svelte:head>
@@ -37,8 +41,5 @@
 	<meta name="twitter:description" content={description} />
 	<meta name="twitter:image" content={image} />
 
-	{#if jsonLdString}
-		<svelte:element this={jsonLdTag} type="application/ld+json">{@html jsonLdString}</svelte:element
-		>
-	{/if}
+	{@html jsonLdScript}
 </svelte:head>
